@@ -1,0 +1,41 @@
+{
+  "_notice": "SYNTHETIC TEST DATA ONLY - NOT REAL COMPANY INFORMATION",
+  "companies": [
+    {
+      "company_name": "Synthetic Apex Corp",
+      "ticker": "SYNA",
+      "period_label": "FY2025",
+      "fiscal_year": 2025,
+      "unit": "USD Millions",
+      "revenue": 1250.0,
+      "previous_revenue": 1000.0,
+      "net_profit": 150.0,
+      "current_assets": 450.0,
+      "current_liabilities": 180.0,
+      "total_assets": 1500.0,
+      "total_liabilities": 900.0,
+      "total_debt": 300.0,
+      "shareholders_equity": 600.0,
+      "operating_cash_flow": 210.0,
+      "capital_expenditures": 55.0
+    },
+    {
+      "company_name": "Synthetic Beacon Ltd",
+      "ticker": "SYNB",
+      "period_label": "FY2024",
+      "fiscal_year": 2024,
+      "unit": "USD Millions",
+      "revenue": 800.0,
+      "previous_revenue": 800.0,
+      "net_profit": 64.0,
+      "current_assets": 220.0,
+      "current_liabilities": 200.0,
+      "total_assets": 1000.0,
+      "total_liabilities": 600.0,
+      "total_debt": 400.0,
+      "shareholders_equity": 400.0,
+      "operating_cash_flow": 95.0,
+      "capital_expenditures": 30.0
+    }
+  ]
+}
