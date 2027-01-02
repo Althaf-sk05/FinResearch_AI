@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from ai_engine.embeddings.embedding_service import (
     EmbeddingBackend,
+    GeminiEmbeddingService,
     SentenceTransformerEmbeddingService,
 )
 from ai_engine.rag.chunker import PageContent, chunk_document_pages, clean_text
@@ -30,10 +31,32 @@ _COMPANY_SUFFIX_PATTERN = re.compile(
 _YEAR_PATTERN = re.compile(r"\b(20[0-3][0-9])\b")
 
 
-@lru_cache(maxsize=4)
-def get_embedding_service(model_name: str) -> SentenceTransformerEmbeddingService:
-    """Cache embedding service instances per model name to avoid reloading weights."""
+@lru_cache(maxsize=8)
+def get_embedding_service(
+    model_name: str,
+    provider: str = "local",
+    api_key: str | None = None,
+    gemini_model: str = "gemini-embedding-001",
+) -> EmbeddingBackend:
+    """Cache the selected local or Gemini embedding service."""
+    if provider == "gemini":
+        return GeminiEmbeddingService(api_key=api_key, model_name=gemini_model)
     return SentenceTransformerEmbeddingService(model_name=model_name)
+
+
+def _get_configured_embedder(app_cfg, settings: Settings) -> EmbeddingBackend:
+    """Resolve the configured embedding backend without loading local weights in cloud mode."""
+    api_key = (
+        settings.gemini_api_key.get_secret_value()
+        if settings.gemini_api_key is not None
+        else None
+    )
+    return get_embedding_service(
+        app_cfg.embedding_model,
+        provider=settings.embedding_provider,
+        api_key=api_key,
+        gemini_model=settings.gemini_embedding_model,
+    )
 
 
 def get_vector_store(settings: Settings) -> ChromaVectorStore:
@@ -306,7 +329,7 @@ def ingest_document(
         if not chunks:
             raise ValidationError("Document produced zero searchable chunks after cleaning.")
 
-        embedder = embedding_service or get_embedding_service(app_cfg.embedding_model)
+        embedder = embedding_service or _get_configured_embedder(app_cfg, settings)
         store = vector_store or get_vector_store(settings)
         embeddings = embedder.embed_documents([c.content for c in chunks])
         chroma_ids = store.add_chunks(
