@@ -6,7 +6,18 @@ import streamlit as st
 from frontend.api_client import APIError
 from frontend.components.charts import build_status_donut_figure, get_api_client
 
-st.caption("Live workspace metrics, AI provider readiness, and recent research activity.")
+st.markdown(
+    """
+    <div style="background:linear-gradient(115deg,#10264a 0%,#1f4d8e 62%,#3674d7 100%);
+    border-radius:18px;padding:25px 28px;margin:0 0 22px;color:white">
+      <div style="font-size:11px;letter-spacing:1.8px;font-weight:700;color:#c8dcff">YOUR FINANCIAL COMMAND CENTER</div>
+      <div style="font-size:25px;font-weight:760;margin-top:7px;color:#fff">Welcome to FinResearch AI</div>
+      <div style="font-size:14px;color:#d8e6ff;margin-top:5px">Turn company reports into clear, evidence-backed financial intelligence.</div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+st.caption("A live overview of your documents, AI services, and research activity.")
 
 client = get_api_client()
 
@@ -18,12 +29,18 @@ except APIError as exc:
     st.stop()
 
 # KPI row derived strictly from database records
-with st.container(horizontal=True):
-    st.metric("Uploaded documents", summary["total_documents"], border=True)
-    st.metric("Processed documents", summary["processed_documents"], border=True)
-    st.metric("Research sessions", summary["total_sessions"], border=True)
-    st.metric("Research reports", summary["total_reports"], border=True)
-    st.metric("Companies tracked", summary["total_companies"], border=True)
+st.markdown("### Workspace overview")
+kpi_cols = st.columns(5)
+kpis = [
+    ("Documents", summary["total_documents"]),
+    ("Processed", summary["processed_documents"]),
+    ("Research chats", summary["total_sessions"]),
+    ("Reports", summary["total_reports"]),
+    ("Companies", summary["total_companies"]),
+]
+for col, (label, value) in zip(kpi_cols, kpis):
+    with col:
+        st.metric(label, value, border=True)
 
 col_left, col_right = st.columns(2)
 
@@ -62,7 +79,7 @@ with col_right.container(border=True):
         f"Risk Assessments: {summary['total_risk_assessments']}"
     )
 
-st.subheader("Quick access")
+st.markdown("### Quick actions")
 with st.container(horizontal=True):
     if st.button("Upload report", icon=":material/upload_file:"):
         st.switch_page("app_pages/annual_reports.py")
@@ -74,7 +91,7 @@ with st.container(horizontal=True):
         st.switch_page("app_pages/research_reports.py")
 
 tab_docs, tab_sessions, tab_reports = st.tabs(
-    ["Recent documents", "Recent research sessions", "Recent reports"]
+    ["Recent documents", "Research sessions", "Generated reports"]
 )
 
 with tab_docs:
