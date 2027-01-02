@@ -140,6 +140,14 @@ class ChromaVectorStore:
         """Delete all vectors belonging to a document ID."""
         self._collection.delete(where={"document_id": int(document_id)})
 
+    def document_count(self, document_id: int) -> int:
+        """Return the number of vectors currently stored for one document."""
+        result = self._collection.get(
+            where={"document_id": int(document_id)},
+            include=[],
+        )
+        return len(result.get("ids", []))
+
     def count(self) -> int:
         """Return the number of vectors currently stored."""
         return int(self._collection.count())
