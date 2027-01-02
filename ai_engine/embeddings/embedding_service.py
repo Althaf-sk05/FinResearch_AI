@@ -48,7 +48,7 @@ class SentenceTransformerEmbeddingService:
 
     def embed_query(self, text: str) -> list[float]:
         """Generate a normalized float embedding for a single user query."""
-        mod  el = self._load_model()
+        model = self._load_model()
         vector = model.encode(
             [text],
             show_progress_bar=False,
