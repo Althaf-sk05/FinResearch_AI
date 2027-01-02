@@ -22,7 +22,13 @@ class FinResearchAPIClient:
 
     def __init__(self, base_url: str | None = None, timeout: float = 120.0) -> None:
         env_url = os.getenv("API_BASE_URL", "http://127.0.0.1:8000/api/v1")
-        self.base_url = (base_url or env_url).rstrip("/")
+        configured_url = (base_url or env_url).strip().rstrip("/")
+        # Accept either the backend origin or a complete /api/v1 URL in deployment secrets.
+        self.base_url = (
+            configured_url
+            if configured_url.endswith("/api/v1")
+            else f"{configured_url}/api/v1"
+        )
         self.timeout = timeout
 
     def _request(
