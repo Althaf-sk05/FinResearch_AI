@@ -404,7 +404,7 @@ def search_documents(
 ) -> list[RetrievedChunk]:
     """Embed a query and retrieve matching chunks from ChromaDB."""
     app_cfg = get_or_create_app_settings(db, settings)
-    embedder = embedding_service or get_embedding_service(app_cfg.embedding_model)
+    embedder = embedding_service or _get_configured_embedder(app_cfg, settings)
     store = vector_store or get_vector_store(settings)
     query_vec = embedder.embed_query(query)
     return store.query(query_embedding=query_vec, top_k=top_k, document_ids=document_ids)
