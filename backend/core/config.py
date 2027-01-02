@@ -53,7 +53,9 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-2.5-flash"
 
     # Embeddings & RAG
+    embedding_provider: Literal["local", "gemini"] = "local"
     embedding_model: str = "all-MiniLM-L6-v2"
+    gemini_embedding_model: str = "gemini-embedding-001"
     chroma_collection_name: str = "finresearch_documents"
     chunk_size: int = Field(default=900, ge=200, le=4000)
     chunk_overlap: int = Field(default=150, ge=0, le=1000)
