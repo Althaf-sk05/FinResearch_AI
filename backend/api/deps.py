@@ -9,7 +9,7 @@ from ai_engine.rag.vector_store import ChromaVectorStore
 from backend.core.config import Settings, get_settings
 from backend.db.session import get_db
 from backend.services.chat_service import build_llm_manager
-from backend.services.document_service import get_embedding_service, get_vector_store
+from backend.services.document_service import _get_configured_embedder, get_vector_store
 from backend.services.settings_service import get_or_create_app_settings
 
 
@@ -17,9 +17,9 @@ def get_embedder_dep(
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> EmbeddingBackend:
-    """Return the active SentenceTransformer embedding service."""
+    """Return the configured local or Gemini embedding service."""
     app_cfg = get_or_create_app_settings(db, settings)
-    return get_embedding_service(app_cfg.embedding_model)
+    return _get_configured_embedder(app_cfg, settings)
 
 
 def get_vector_store_dep(settings: Settings = Depends(get_settings)) -> ChromaVectorStore:
