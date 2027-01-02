@@ -16,7 +16,7 @@ class GeminiProvider(BaseLLMProvider):
 
     provider_name = "gemini"
 
-    def __init__(self, api_key: str | None, model: str = "gemini-2.5-flash") -> None:
+    def __init__(self, api_key: str | None, model: str = "gemini-3.5-flash-lite") -> None:
         self._api_key = (api_key or "").strip()
         self.model = model
 
