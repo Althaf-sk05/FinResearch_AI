@@ -16,7 +16,7 @@ from backend.models.document import DocumentChunk, UploadedDocument
 from backend.models.research import ChatMessage, ResearchSession
 from backend.services.document_service import (
     get_document_or_404,
-    get_embedding_service,
+    _get_configured_embedder,
     get_vector_store,
 )
 from backend.services.settings_service import get_or_create_app_settings
@@ -109,7 +109,7 @@ def ask_rag_question(
 
     history = [(msg.role, msg.content) for msg in session.messages]
 
-    embedder = embedding_service or get_embedding_service(app_cfg.embedding_model)
+    embedder = embedding_service or _get_configured_embedder(app_cfg, settings)
     store = vector_store or get_vector_store(settings)
     pipeline = RAGPipeline(
         embedding_service=embedder,
