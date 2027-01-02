@@ -92,6 +92,7 @@ pages = {
 current_page = st.navigation(pages, position="sidebar")
 
 with st.sidebar:
+    st.markdown("""<div style="display:flex;align-items:center;gap:10px;padding:8px 4px 18px"><div style="background:#dceaff;color:#174c9c;border-radius:11px;padding:8px 11px;font-size:22px;font-weight:800">F</div><div><div style="font-size:17px;font-weight:800;color:#fff">FinResearch AI</div><div style="font-size:10px;letter-spacing:1.4px;color:#b9cbea">RESEARCH WORKSPACE</div></div></div>""", unsafe_allow_html=True)
     st.divider()
     client = get_api_client()
     try:
@@ -107,5 +108,5 @@ with st.sidebar:
         st.warning("Backend offline. Start FastAPI on port 8000.", title="API Offline")
     render_disclaimer_banner()
 
-st.title(current_page.title, icon=current_page.icon)
+st.markdown(f"""<div style="display:flex;align-items:center;gap:14px;margin:0 0 18px 0"><div style="background:#e5efff;color:#245fc9;border-radius:14px;padding:12px 16px;font-size:26px;font-weight:800">▥</div><div><div style="font-size:11px;letter-spacing:1.7px;color:#6d7d96;font-weight:700">FINANCIAL INTELLIGENCE WORKSPACE</div><div style="font-size:32px;line-height:1.2;color:#142744;font-weight:780">{current_page.title}</div></div></div>""", unsafe_allow_html=True)
 current_page.run()
