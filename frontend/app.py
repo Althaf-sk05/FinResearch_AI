@@ -92,6 +92,7 @@ pages = {
 current_page = st.navigation(pages, position="sidebar")
 
 with st.sidebar:
+    st.markdown("""<div style="display:flex;align-items:center;gap:10px;padding:8px 4px 18px"><div style="background:#dceaff;color:#174c9c;border-radius:11px;padding:8px 11px;font-size:22px;font-weight:800">F</div><div><div style="font-size:17px;font-weight:800;color:#fff">FinResearch AI</div><div style="font-size:10px;letter-spacing:1.4px;color:#b9cbea">RESEARCH WORKSPACE</div></div></div>""", unsafe_allow_html=True)
     st.divider()
     client = get_api_client()
     try:
