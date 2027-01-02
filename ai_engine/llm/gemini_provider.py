@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import logging
 import time
 
 from ai_engine.llm.base import BaseLLMProvider, LLMMessage, LLMResponse
 from backend.core.exceptions import ExternalServiceError
+
+logger = logging.getLogger(__name__)
 
 
 class GeminiProvider(BaseLLMProvider):
@@ -66,9 +69,31 @@ class GeminiProvider(BaseLLMProvider):
         except ExternalServiceError:
             raise
         except Exception as exc:
-            # Never propagate raw SDK errors that might reference headers or keys
+            # Keep detailed provider errors in server logs only; never return raw SDK
+            # messages to clients because they may contain request metadata.
+            logger.exception(
+                "Gemini request failed (model=%s, exception_type=%s)",
+                self.model,
+                type(exc).__name__,
+            )
+            status_code = getattr(exc, "status_code", None)
+            if status_code is None:
+                status_code = getattr(getattr(exc, "response", None), "status_code", None)
+
+            if status_code == 401:
+                hint = "Google rejected the API credentials. Verify GEMINI_API_KEY in Render."
+            elif status_code == 403:
+                hint = "Google denied access. Check API restrictions and project permissions."
+            elif status_code == 404:
+                hint = f"Google could not find model '{self.model}'. Check the configured Gemini model name."
+            elif status_code == 429:
+                hint = "Gemini rate limit or quota exceeded. Check Google AI Studio usage and billing limits."
+            elif status_code is not None and status_code >= 500:
+                hint = "Google's Gemini service returned a server error. Retry shortly."
+            else:
+                hint = "Check the Render backend logs for the detailed provider error and verify Gemini configuration."
             raise ExternalServiceError(
-                f"Gemini API request failed for model '{self.model}'. Check network and API key validity."
+                f"Gemini API request failed for model '{self.model}'. {hint}"
             ) from exc
 
         elapsed_ms = int((time.perf_counter() - start) * 1000)
