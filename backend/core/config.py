@@ -50,7 +50,7 @@ class Settings(BaseSettings):
     ollama_timeout_seconds: int = Field(default=120, ge=5, le=600)
 
     gemini_api_key: SecretStr | None = None
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
 
     # Embeddings & RAG
     embedding_provider: Literal["local", "gemini"] = "local"
