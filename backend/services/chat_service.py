@@ -29,7 +29,9 @@ def build_llm_manager(db: Session, settings: Settings) -> LLMProviderManager:
         env_settings=settings,
         active_provider=app_cfg.llm_provider,
         ollama_model=app_cfg.ollama_model,
-        gemini_model=app_cfg.gemini_model,
+        # The deployment environment is authoritative for the Gemini model.
+        # Existing PostgreSQL settings rows may contain the retired pre-deployment model.
+        gemini_model=settings.gemini_model,
     )
 
 
