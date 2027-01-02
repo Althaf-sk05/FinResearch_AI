@@ -31,9 +31,15 @@ def build_status_donut_figure(breakdown: dict[str, int]) -> go.Figure:
         ]
     )
     fig.update_layout(
+        template="plotly_white",
+        colorway=["#2864dc", "#16a6a0", "#8b6de9", "#f0a44b"],
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(255,255,255,0)",
+        font=dict(family="Inter, sans-serif", color="#34445c"),
         margin=dict(l=10, r=10, t=20, b=10),
         height=280,
         showlegend=True,
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
     )
     return fig
 
@@ -57,6 +63,11 @@ def build_financial_metrics_bar(metrics: list[dict], title: str) -> go.Figure:
         text_auto=".2s",
     )
     fig.update_layout(
+        template="plotly_white",
+        colorway=["#2864dc", "#16a6a0", "#8b6de9", "#f0a44b"],
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(255,255,255,0)",
+        font=dict(family="Inter, sans-serif", color="#34445c"),
         margin=dict(l=15, r=15, t=45, b=20),
         height=350,
         xaxis_title="",
@@ -95,6 +106,11 @@ def build_comparison_bar(
         text_auto=".2s",
     )
     fig.update_layout(
+        template="plotly_white",
+        colorway=["#2864dc", "#16a6a0", "#8b6de9", "#f0a44b"],
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(255,255,255,0)",
+        font=dict(family="Inter, sans-serif", color="#34445c"),
         margin=dict(l=15, r=15, t=45, b=20),
         height=380,
         xaxis_title="",
