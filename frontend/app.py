@@ -1,6 +1,12 @@
 """Main Streamlit entrypoint and multipage navigation for FinResearch AI."""
 
 from pathlib import Path
+import sys
+
+# Ensure the repository root is importable when Streamlit runs this file directly.
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 import streamlit as st
 
