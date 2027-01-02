@@ -15,7 +15,7 @@ from ai_engine.embeddings.embedding_service import (
     GeminiEmbeddingService,
     SentenceTransformerEmbeddingService,
 )
-from ai_engine.rag.chunker import PageContent, chunk_document_pages, clean_text
+from ai_engine.rag.chunker import DocumentChunkData, PageContent, chunk_document_pages, clean_text
 from ai_engine.rag.vector_store import ChromaVectorStore, RetrievedChunk
 from backend.core.config import Settings
 from backend.core.exceptions import NotFoundError, ValidationError
@@ -65,6 +65,58 @@ def get_vector_store(settings: Settings) -> ChromaVectorStore:
         persist_directory=settings.vectorstore_dir,
         collection_name=settings.chroma_collection_name,
     )
+
+
+def ensure_document_vectors(
+    db: Session,
+    settings: Settings,
+    embedder: EmbeddingBackend,
+    store: ChromaVectorStore,
+    document_ids: list[int] | None = None,
+) -> int:
+    """Rebuild missing or incomplete Chroma vectors from durable PostgreSQL chunks."""
+    documents_query = db.query(UploadedDocument).filter(UploadedDocument.status == "processed")
+    if document_ids:
+        documents_query = documents_query.filter(UploadedDocument.id.in_(document_ids))
+
+    repaired = 0
+    for document in documents_query.all():
+        chunks = (
+            db.query(DocumentChunk)
+            .filter(DocumentChunk.document_id == document.id)
+            .order_by(DocumentChunk.chunk_index.asc())
+            .all()
+        )
+        if not chunks:
+            continue
+        if store.document_count(document.id) == len(chunks):
+            continue
+
+        # ChromaDB is ephemeral on Render free instances; PostgreSQL is the durable
+        # source of truth. Replace any partial/stale vectors for this document.
+        store.delete_document_chunks(document.id)
+        chunk_data = [
+            DocumentChunkData(
+                chunk_index=chunk.chunk_index,
+                page_number=chunk.page_number or 1,
+                content=chunk.content,
+                token_estimate=chunk.token_estimate,
+            )
+            for chunk in chunks
+        ]
+        vectors = embedder.embed_documents([chunk.content for chunk in chunks])
+        store.add_chunks(
+            document_id=document.id,
+            original_filename=document.original_filename,
+            company_name=document.detected_company_name,
+            reporting_year=document.reporting_year,
+            chunks=chunk_data,
+            embeddings=vectors,
+        )
+        repaired += 1
+        logger.info("Rebuilt %s vector(s) for document %s", len(chunks), document.id)
+
+    return repaired
 
 
 def sanitize_filename(filename: str) -> str:
@@ -406,6 +458,13 @@ def search_documents(
     app_cfg = get_or_create_app_settings(db, settings)
     embedder = embedding_service or _get_configured_embedder(app_cfg, settings)
     store = vector_store or get_vector_store(settings)
+    ensure_document_vectors(
+        db=db,
+        settings=settings,
+        embedder=embedder,
+        store=store,
+        document_ids=document_ids,
+    )
     query_vec = embedder.embed_query(query)
     return store.query(query_embedding=query_vec, top_k=top_k, document_ids=document_ids)
 
